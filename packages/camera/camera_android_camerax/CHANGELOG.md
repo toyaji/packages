@@ -1,3 +1,9 @@
+## 0.7.9+1
+
+* Fixes pictures and videos being captured with the UI orientation instead of
+  the physical device orientation when the UI orientation is locked, such as a
+  landscape photo saved as portrait in a portrait-only app.
+
 ## 0.7.9
 
 * Supports gain map photos (`setGainMapPhotoEnabled`) as Ultra HDR JPEGs (`ImageCapture.OUTPUT_FORMAT_JPEG_ULTRA_HDR`) on cameras that support them.
