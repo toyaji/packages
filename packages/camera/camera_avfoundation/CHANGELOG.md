@@ -1,3 +1,12 @@
+## 0.11.4+1
+
+* Captures photos and videos in the orientation the device is held in, read from the
+  accelerometer, so they are no longer captured in portrait when the device is held in landscape
+  with the rotation lock on or with an interface that does not rotate.
+* Rotates the preview and image stream with the app's interface instead of the device on iOS 16
+  and later, and reports the interface orientation in device orientation events, matching
+  Android.
+
 ## 0.11.4
 
 * Supports gain map photos (`setGainMapPhotoEnabled`) with an HDR (`hlg10`) preview on iOS 18+: photos keep the gain map the device adds, or get an ISO 21496-1 gain map made from the HLG video frame at the shutter.
