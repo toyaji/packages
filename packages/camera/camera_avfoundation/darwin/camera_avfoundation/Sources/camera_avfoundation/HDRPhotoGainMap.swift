@@ -34,11 +34,12 @@ enum HDRPhotoGainMap {
   /// Returns `photo` with an ISO gain map made from `hdrFrame`, keeping the photo's pixels and
   /// metadata, or nil if it cannot be made.
   ///
-  /// `hdrFrame` must show the same scene as the photo, upright as displayed (the video connection
-  /// rotates its buffers), while the photo's pixels keep the sensor orientation and an orientation
-  /// property.
+  /// `hdrFrame` must show the same scene as the photo, turned upright by `hdrFrameOrientation` (the
+  /// video connection rotates its buffers for the preview, which can differ from the photo), while
+  /// the photo's pixels keep the sensor orientation and an orientation property.
   static func addingGainMap(
-    to photo: Data, hdrFrame: CVPixelBuffer, context: CIContext
+    to photo: Data, hdrFrame: CVPixelBuffer,
+    hdrFrameOrientation: CGImagePropertyOrientation = .up, context: CIContext
   ) -> Data? {
     guard #available(iOS 18.0, macOS 15.0, *),
       let source = CGImageSourceCreateWithData(photo as CFData, nil),
@@ -55,7 +56,8 @@ enum HDRPhotoGainMap {
       } ?? .up
 
     // Brings the upright frame back to the photo's sensor orientation.
-    var hdr = CIImage(cvPixelBuffer: hdrFrame).oriented(inverse(of: orientation))
+    var hdr = CIImage(cvPixelBuffer: hdrFrame).oriented(hdrFrameOrientation)
+      .oriented(inverse(of: orientation))
     let photoAspect = sdr.extent.width / sdr.extent.height
     let frameAspect = hdr.extent.width / hdr.extent.height
     guard abs(photoAspect - frameAspect) / photoAspect <= aspectRatioTolerance else { return nil }

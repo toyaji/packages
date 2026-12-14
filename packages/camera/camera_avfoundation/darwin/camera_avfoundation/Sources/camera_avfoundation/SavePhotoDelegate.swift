@@ -28,6 +28,7 @@ class SavePhotoDelegate: NSObject, AVCapturePhotoCaptureDelegate {
 
   /// The HLG video frame at the shutter, used to add a gain map to a photo without one.
   private let hdrFrame: CVPixelBuffer?
+  private let hdrFrameOrientation: CGImagePropertyOrientation
 
   /// Shared by all delegates, since creating a context is expensive.
   private static let gainMapContext = CIContext()
@@ -47,11 +48,13 @@ class SavePhotoDelegate: NSObject, AVCapturePhotoCaptureDelegate {
     path: String,
     ioQueue: DispatchQueue,
     hdrFrame: CVPixelBuffer? = nil,
+    hdrFrameOrientation: CGImagePropertyOrientation = .up,
     completionHandler: @escaping SavePhotoDelegateCompletionHandler
   ) {
     self.path = path
     self.ioQueue = ioQueue
     self.hdrFrame = hdrFrame
+    self.hdrFrameOrientation = hdrFrameOrientation
     self.completionHandler = completionHandler
     super.init()
   }
@@ -88,11 +91,13 @@ class SavePhotoDelegate: NSObject, AVCapturePhotoCaptureDelegate {
     error: Error?
   ) {
     let hdrFrame = self.hdrFrame
+    let hdrFrameOrientation = self.hdrFrameOrientation
     handlePhotoCaptureResult(error: error) {
       guard let data = photo.fileDataRepresentation() else { return nil }
       guard let hdrFrame, !HDRPhotoGainMap.containsGainMap(data) else { return data }
       return HDRPhotoGainMap.addingGainMap(
-        to: data, hdrFrame: hdrFrame, context: SavePhotoDelegate.gainMapContext) ?? data
+        to: data, hdrFrame: hdrFrame, hdrFrameOrientation: hdrFrameOrientation,
+        context: SavePhotoDelegate.gainMapContext) ?? data
     }
   }
 }

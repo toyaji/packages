@@ -1082,6 +1082,7 @@ final class DefaultCamera: NSObject, Camera {
       path: path,
       ioQueue: photoIOQueue,
       hdrFrame: gainMapPhotoEnabled && isGainMapPhotoSupported() ? latestGainMapFrame : nil,
+      hdrFrameOrientation: previewFrameOrientationForCapture(),
       completionHandler: { [weak self] path, error in
         guard let strongSelf = self else { return }
 
@@ -1156,9 +1157,9 @@ final class DefaultCamera: NSObject, Camera {
     return physicalOrientation == .unknown ? deviceOrientation : physicalOrientation
   }
 
-  /// Recordings are written from the video data output, whose frames are rotated for the preview,
-  /// so the track transform turns them the rest of the way to `captureOrientation`.
-  private func recordingTransform() -> CGAffineTransform {
+  /// The clockwise rotation, in degrees, that turns a video frame rotated for the preview into one
+  /// upright in `captureOrientation`.
+  private func rotationFromPreviewToCapture() -> CGFloat {
     let previewOrientation =
       (lockedCaptureOrientation != .unknown) ? lockedCaptureOrientation : deviceOrientation
     var degrees =
@@ -1167,7 +1168,24 @@ final class DefaultCamera: NSObject, Camera {
     if captureVideoOutput.connection(with: .video)?.isVideoMirrored == true {
       degrees = -degrees
     }
-    return CGAffineTransform(rotationAngle: degrees * .pi / 180)
+    return degrees
+  }
+
+  /// Recordings are written from the video data output, whose frames are rotated for the preview,
+  /// so the track transform turns them the rest of the way to `captureOrientation`.
+  private func recordingTransform() -> CGAffineTransform {
+    return CGAffineTransform(rotationAngle: rotationFromPreviewToCapture() * .pi / 180)
+  }
+
+  /// The orientation that turns a preview frame upright in `captureOrientation`.
+  private func previewFrameOrientationForCapture() -> CGImagePropertyOrientation {
+    let degrees = Int(rotationFromPreviewToCapture().rounded())
+    switch ((degrees % 360) + 360) % 360 {
+    case 90: return .right
+    case 180: return .down
+    case 270: return .left
+    default: return .up
+    }
   }
 
   private func updateOrientation(
