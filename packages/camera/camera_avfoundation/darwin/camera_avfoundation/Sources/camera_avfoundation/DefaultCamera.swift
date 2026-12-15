@@ -1180,9 +1180,13 @@ final class DefaultCamera: NSObject, Camera {
   private func rotationFromPreviewToCapture() -> CGFloat {
     let previewOrientation =
       (lockedCaptureOrientation != .unknown) ? lockedCaptureOrientation : deviceOrientation
+    // Only the difference matters, so the camera's portrait angle cancels out and any value works.
+    let isFrontFacing = captureDevice.position == .front
     var degrees =
-      videoRotationAngle(forDeviceOrientation: captureOrientation)
-      - videoRotationAngle(forDeviceOrientation: previewOrientation)
+      DefaultCamera.videoRotationAngle(
+        forDeviceOrientation: captureOrientation, portraitAngle: 0, isFrontFacing: isFrontFacing)
+      - DefaultCamera.videoRotationAngle(
+        forDeviceOrientation: previewOrientation, portraitAngle: 0, isFrontFacing: isFrontFacing)
     if captureVideoOutput.connection(with: .video)?.isVideoMirrored == true {
       degrees = -degrees
     }
