@@ -219,6 +219,22 @@ struct CameraSetDeviceOrientationTests {
         == .landscapeRight)
   }
 
+  @Test func captureToFile_capturesFrontCameraInPhysicalOrientation() {
+    let (camera, photoConnection, _, captureSessionQueue, _) = createCameraForCapture(
+      physicalOrientation: .landscapeLeft)
+    (camera.captureDevice as! MockCaptureDevice).position = .front
+    camera.deviceOrientation = .portrait
+
+    // The front camera faces the other way, so its landscape rotation angles are swapped.
+    var angleAtCapture: CGFloat?
+    photoConnection.setVideoRotationAngleStub = { angleAtCapture = $0 }
+    captureSessionQueue.sync {
+      camera.captureToFile { _ in }
+    }
+
+    #expect(angleAtCapture == 180)
+  }
+
   @Test func captureToFile_capturesInLockedOrientation_ifCaptureOrientationIsLocked() {
     let (camera, photoConnection, _, captureSessionQueue, _) = createCameraForCapture(
       physicalOrientation: .landscapeLeft)
@@ -268,6 +284,18 @@ struct CameraSetDeviceOrientationTests {
     camera.startVideoRecording(completion: { _ in }, messengerForStreaming: nil)
 
     expectTransform(mediaSettingsWrapper.videoInput.transform, rotatedBy: 90)
+  }
+
+  @Test func startVideoRecording_rotatesFrontCameraRecordingLikeTheBackCamera() {
+    let (camera, _, videoConnection, _, mediaSettingsWrapper) = createCameraForCapture(
+      physicalOrientation: .landscapeLeft)
+    (camera.captureDevice as! MockCaptureDevice).position = .front
+    videoConnection.isVideoMirrored = true
+    camera.deviceOrientation = .portrait
+
+    camera.startVideoRecording(completion: { _ in }, messengerForStreaming: nil)
+
+    expectTransform(mediaSettingsWrapper.videoInput.transform, rotatedBy: -90)
   }
 
   @Test func startVideoRecording_doesNotRotateRecording_ifCaptureOrientationIsLocked() {
