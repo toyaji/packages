@@ -1208,19 +1208,17 @@ final class DefaultCamera: NSObject, Camera {
     }
   }
 
-  /// Matches the `AVCaptureVideoOrientation` mapping. The front camera faces the other way, so its
-  /// landscape angles are swapped.
+  /// Matches the `AVCaptureVideoOrientation` mapping.
   private func videoRotationAngle(forDeviceOrientation deviceOrientation: UIDeviceOrientation)
     -> CGFloat
   {
-    let isFront = captureDevice.position == .front
     switch deviceOrientation {
     case .portrait:
       return 90
     case .landscapeLeft:
-      return isFront ? 180 : 0
+      return 0
     case .landscapeRight:
-      return isFront ? 0 : 180
+      return 180
     case .portraitUpsideDown:
       return 270
     default:
