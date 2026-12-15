@@ -6,6 +6,9 @@
 * Rotates the preview and image stream with the app's interface instead of the device on iOS 16
   and later, and reports the interface orientation in device orientation events, matching
   Android.
+* Fixes the orientation of the camera preview, photos and videos on iOS 17 and later for cameras
+  whose sensor is mounted differently, such as the iPhone 17 Pro front camera, and for front
+  cameras in landscape.
 
 ## 0.11.4
 
